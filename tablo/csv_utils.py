@@ -78,7 +78,36 @@ def prepare_csv_rows(csv_file, csv_info=None):
         'skipinitialspace': True
     }
 
-    row_set = pd.read_csv(csv_file, dtype='object', **kwargs)
+    # STR_NA_VALUES from pandas v3.1.2
+    NA_VALUES = {
+        "",
+        "N/A",
+        "n/a",
+        "NULL",
+        "#NA",
+        "1.#QNAN",
+        # "None", Removed as this was introduced more recently and breaks desired behavior.
+        "NA",
+        "nan",
+        "-nan",
+        "<NA>",
+        "-1.#IND",
+        "-1.#QNAN",
+        "-NaN",
+        "#N/A N/A",
+        "1.#IND",
+        "#N/A",
+        "NaN",
+        "null",
+    }
+
+    row_set = pd.read_csv(
+        csv_file,
+        dtype="object",
+        na_values=NA_VALUES,
+        keep_default_na=False,
+        **kwargs,
+    )
     row_set.dropna(how="all", inplace=True)
     row_set.rename(columns={c: convert_header_to_column_name(c) for c in row_set.columns}, inplace=True)
 
